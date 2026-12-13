@@ -6,21 +6,28 @@ const notes=form.querySelector('#notes'),feedback=form.querySelector('#feedback'
 const client=crypto.randomUUID()
 const update=()=>{
  form.querySelector('#count').textContent=box.value.length+' / 500'
- box.setCustomValidity(box.value.trim()?'':'请先写下留言内容')
+ box.setCustomValidity(box.value.trim()?'':tr('required'))
 }
 box.addEventListener('input',update)
 update()
 if(location.origin!=='https://fengxiaolong886.github.io'){
  const a=document.createElement('a')
  a.href='https://fengxiaolong886.github.io/#guestbook'
- a.textContent='打开线上主页留言'
+ a.textContent=tr('online');addEventListener('portfolio-language',()=>a.textContent=tr('online'))
  form.replaceChildren(a)
  return
 }
 let revision=0
+function say(el,key){el.dataset.key=key;el.textContent=tr(key)}
+say(notes,'loading')
+addEventListener('portfolio-language',()=>{
+ update()
+ for(const el of [feedback,notes])if(el.dataset.key)say(el,el.dataset.key)
+ for(const el of notes.querySelectorAll('time'))el.textContent=new Date(+el.dataset.date).toLocaleString(locale)
+})
 function entry(row){
  const el=document.createElement('div'),p=document.createElement('p')
- el.append(new Date(row.created).toLocaleString('zh-CN'))
+ const time=document.createElement('time');time.dataset.date=row.created;time.textContent=new Date(row.created).toLocaleString(locale);el.append(time)
  p.textContent=row.body
  el.append(p)
  return el
@@ -32,9 +39,9 @@ async function loadNotes(){
   const r=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(15000)})
   if(!r.ok)throw Error()
   const {messages}=await r.json()
-  if(current===revision)notes.replaceChildren(...(messages.length?messages.map(entry):['还没有留言，欢迎写下第一条。']))
+  if(current===revision){delete notes.dataset.key;if(messages.length)notes.replaceChildren(...messages.map(entry));else say(notes,'first')}
  }catch{
-  if(current===revision)notes.textContent='留言加载失败，请点击“刷新留言”重试。'
+  if(current===revision)say(notes,'loadFail')
  }finally{refresh.disabled=false}
 }
 refresh.onclick=loadNotes
@@ -43,22 +50,22 @@ form.onsubmit=async e=>{
  if(send.disabled||!box.value.trim())return
  send.disabled=true
  box.readOnly=true
- feedback.textContent='正在提交…'
+ say(feedback,'sending')
  try{
   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body:box.value.trim(),client,website:form.elements.website.value}),signal:AbortSignal.timeout(18000)})
-  if(r.status===429){feedback.textContent='请勿重复留言，稍后再试。';return}
+  if(r.status===429){say(feedback,'limit');return}
   if(r.status!==201)throw Error()
   const {message}=await r.json()
   if(!message?.id)throw Error()
   ++revision
   if(!notes.children.length)notes.replaceChildren()
-  notes.prepend(entry(message))
+  delete notes.dataset.key;notes.prepend(entry(message))
   notes.scrollTop=0
   box.value=''
   update()
-  feedback.textContent='留言已发布'
+  say(feedback,'sent')
  }catch{
-  feedback.textContent='未能确认提交结果，请刷新留言后再试。'
+  say(feedback,'unsure')
  }finally{send.disabled=false;box.readOnly=false}
 }
 send.disabled=false

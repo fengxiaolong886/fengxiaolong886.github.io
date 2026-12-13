@@ -15,7 +15,7 @@ function build(rows){
   const demo=has_pages ? old?.[4]||'https://'+owner+'.github.io/'+name+'/' : ''
   const text=[name,description,...(topics||[])].join(' ').replace(/_/g,' ')
   items.set(name,[name,old?.[1]||name,old?.[2]||category(text),
-   old?.[3]||description||[language,...(topics||[]).slice(0,3)].filter(Boolean).join(' · ')||'查看 GitHub 仓库中的项目文件。',demo])
+   old?.[3]||description||[language,...(topics||[]).slice(0,3)].filter(Boolean).join(' · ')||'',demo])
  }
  const rank=p=>curated.get(p[0])?.i??-1
  return [...items.values()].sort((a,b)=>rank(a)-rank(b))
@@ -26,10 +26,13 @@ try{
  if(saved){catalog=build(saved);cached=true}
 }catch{}
 render()
+let syncStatus=()=>tr('syncing')
+function showSync(){notice.textContent=syncStatus()}
+addEventListener('portfolio-language',showSync)
 async function sync(){
  if(btn.disabled)return
  btn.disabled=true
- notice.textContent='正在同步 GitHub…'
+ syncStatus=()=>tr('syncing');showSync()
  const controller=new AbortController()
  const timeout=setTimeout(()=>controller.abort(),18000)
  try{
@@ -53,9 +56,10 @@ async function sync(){
   if(JSON.stringify(next)!==JSON.stringify(catalog)){catalog=next;render()}
   try{localStorage.setItem(key,JSON.stringify(rows))}catch{}
   cached=true
-  notice.textContent=(added?'新增 '+added+' 个项目':'已同步')+' · '+new Date().toTimeString().slice(0,8)
+  const time=new Date().toTimeString().slice(0,8)
+  syncStatus=()=>(added?tr('added').replace('{n}',added):tr('done'))+' · '+time;showSync()
  }catch(e){
-  notice.textContent=(e.message==='访问受限'?'访问受限':'同步失败')+'，显示'+(cached?'上次同步结果':'内置清单')
+  syncStatus=()=>tr(e.message==='访问受限'?'denied':'failed')+' · '+tr(cached?'cached':'default');showSync()
  }finally{
   clearTimeout(timeout)
   btn.disabled=false
