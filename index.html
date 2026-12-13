@@ -13,12 +13,31 @@
 #sync:hover{background:#dde7ff}#sync:disabled{cursor:wait;opacity:.7}
 h2{overflow-wrap:anywhere}article p{overflow-wrap:anywhere}
 @media(max-width:740px){section{height:202px}canvas{height:38%;top:21px}.sync{gap:8px;font-size:12px}}
+
+#guestbook{background:white;border:1px solid #dce3ef;border-radius:16px;padding:clamp(18px,3vw,34px);margin:0 0 32px;scroll-margin:20px}
+#guestbook h2{margin:0;font-size:24px}
+#guestbook p{color:#59667b;font-size:14px;line-height:1.7;margin:8px 0 17px}
+#guestbook textarea{display:block;width:100%;font:inherit;font-size:16px;line-height:1.6;resize:vertical;min-height:120px;border-radius:10px;border:1px solid #ced7e5;padding:14px;color:inherit}
+#guestbook textarea:focus{outline:2px solid var(--blue)}
+#guestbook .actions{margin-top:15px;color:#59667b;font-size:14px}
+#guestbook button{color:white;background:var(--blue);padding:11px 18px;font-size:14px}
+#guestbook button:hover{background:#1844be}
+#guestbook a{font-size:14px;color:#2052ce}
+nav a[href="#guestbook"]{margin-left:auto;margin-right:24px}
+@media(max-width:500px){nav a[href="#guestbook"]{margin-right:12px}.brand{gap:4px;font-size:14px}nav a{font-size:13px;gap:4px}#guestbook h2{font-size:21px}}
 </style>
-<header><nav><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#2259eb" stroke-width="3.5" stroke-linejoin="round"><path d="M2 10 17 3 32 10 17 17Z" fill="#2259eb"/><path d="M2 17 17 24 32 17M2 24 17 31 32 24"/></svg>fengxiaolong886</div><a href="https://github.com/fengxiaolong886" target="_blank" rel="noopener"><span id="gh"></span>GitHub ↗</a></nav></header>
+<header><nav><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#2259eb" stroke-width="3.5" stroke-linejoin="round"><path d="M2 10 17 3 32 10 17 17Z" fill="#2259eb"/><path d="M2 17 17 24 32 17M2 24 17 31 32 24"/></svg>fengxiaolong886</div><a href="#guestbook">留言</a><a href="https://github.com/fengxiaolong886" target="_blank" rel="noopener"><span id="gh"></span>GitHub ↗</a></nav></header>
 <main>
 <section><div><h1>我的项目集</h1><p>共 <b id="total"></b> 个公开项目，<b id="live"></b> 个支持在线体验</p><div class="sync"><button id="sync"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 16-1l1 2M3 14l1 2a8.5 8.5 0 0 0 16-1"/></svg>同步项目</button><span role="status" id="status"></span></div></div><canvas aria-hidden="true"></canvas></section>
 <div class="row"><div class="filters"></div><label><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="搜索项目…" aria-label="搜索项目"></label></div>
 <div id="grid" aria-live="polite"></div><p hidden id="empty">没有匹配的项目。<button>重置筛选</button></p>
+<form id="guestbook" aria-labelledby="guest-title" action="https://github.com/fengxiaolong886/fengxiaolong886.github.io/issues/new" method="get" target="_blank" rel="noopener">
+<div class="row"><h2 id="guest-title">给我留言</h2><a href="https://github.com/fengxiaolong886/fengxiaolong886.github.io/issues?q=is%3Aissue" target="_blank" rel="noopener">查看公开留言 ↗</a></div>
+<p id="guest-help">欢迎分享使用感受或项目建议。下一步需要登录 GitHub 并确认发布，留言将公开可见，请勿填写隐私信息。</p>
+<input type="hidden" name="title" value="主页留言">
+<textarea name="body" aria-label="留言内容" aria-describedby="guest-help" required maxlength="500" rows="4" placeholder="哪个项目让你印象最深？有什么想让我改进的地方？"></textarea>
+<div class="row actions"><span id="count">0 / 500</span><button type="submit">前往 GitHub 确认 ↗</button></div>
+</form>
 </main><footer class="row"><a href="https://github.com/fengxiaolong886/fengxiaolong886.github.io">主页源码 ↗</a><a href="#">回到顶部 ↑</a></footer>
 <script src="projects.js"></script>
 <script>
@@ -33,7 +52,17 @@ function escapeText(value){
  return el.innerHTML
 }
 let selected=0
-const search=$('input')
+const search=$('input[type=search]')
+const message=$('#guestbook textarea')
+function updateMessage(){
+ const body=message.value.trim()
+ message.setCustomValidity(body?'':'请先写下留言内容')
+ $('#count').textContent=message.value.length+' / 500'
+ $('#guestbook input').value='主页留言 · '+Array.from(body.split(/\r?\n/)[0]).slice(0,32).join('')
+}
+message.addEventListener('input',updateMessage)
+addEventListener('pageshow',updateMessage)
+updateMessage()
 cats.forEach((c,i)=>{let b=document.createElement('button');b.textContent=c;b.onclick=()=>{selected=i;render()};$('.filters').append(b)})
 function render(){
  $('#total').textContent=catalog.length
