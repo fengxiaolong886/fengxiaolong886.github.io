@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目集 · fengxiaolong886</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#121c30;background:#f7f9fc;font:15px system-ui,"Microsoft Yahei",sans-serif;--blue:#2259eb}a{color:inherit;text-decoration:none}header{background:white;border-bottom:1px solid #e5eaf1}main,nav,footer{width:min(1180px,91%);margin:auto}nav,.row,.links,nav a,.brand,section{display:flex;align-items:center}nav,.row,.links{justify-content:space-between}nav{height:72px}nav a,.brand,.links a{gap:9px;font-weight:600}.brand{font-size:19px;letter-spacing:-.6px}nav a{font-size:14px}section{position:relative;height:217px;isolation:isolate}canvas{position:absolute;width:65%;height:100%;right:0;z-index:-1}h1{font-size:52px;margin:0 0 12px;letter-spacing:-2px}section p{margin:0;color:#536177;font-size:16px}section b{color:var(--blue)}.filters{display:flex;gap:4px}button,input{font:inherit;color:inherit;border:0;background:none}button{padding:9px 16px;cursor:pointer;border-radius:9px;font-weight:550;color:#505d71}button:hover{background:#e9effb}button[aria-pressed=true]{background:var(--blue);color:white}label{display:flex;align-items:center;gap:9px;border:1px solid #dce2ec;background:white;padding:0 13px;height:41px;border-radius:10px;color:#738096}label:focus-within{outline:2px solid var(--blue)}input{outline:none;width:202px;color:#152138;font-size:14px}#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:25px 0 60px}article{position:relative;display:flex;flex-direction:column;overflow:hidden;background:white;border:1px solid #e1e6ef;border-radius:16px;box-shadow:0 3px 9px #12285506}article:hover,article:focus-within{border-color:#9cb8ff;box-shadow:0 6px 20px #23438b12}img{width:100%;aspect-ratio:2.06;object-fit:cover;display:block;border-bottom:1px solid #eee}h2{font-size:20px;line-height:1.45;margin:19px 21px 8px;letter-spacing:-.4px}h2 a:after{content:"";position:absolute;inset:0}article p{margin:0 21px 22px;line-height:1.75;font-size:14px;color:#59667b}.links{margin:auto 21px 0;border-top:1px solid #edf0f5;padding:15px 0;gap:17px;font-size:13px;color:#647289}.links a{position:relative;display:flex;align-items:center;gap:5px;color:#39485d}.links a:last-child,a:hover{color:var(--blue)}.links span{margin-right:auto}.links span:before{content:"";display:inline-block;width:7px;height:7px;background:var(--dot);border-radius:100%;margin-right:7px;vertical-align:2px}footer{padding:24px 0 40px;border-top:1px solid #dce3ef;font-size:14px;color:#657188}#empty{text-align:center;padding:3em}svg{flex:none}
+@media(max-width:990px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row{flex-wrap:wrap;gap:14px}button{padding:9px 10px}input{width:150px}canvas{width:58%}}
+@media(max-width:740px){#grid{grid-template-columns:1fr;margin-top:18px;gap:18px}nav{height:60px}.brand{font-size:16px}section{height:163px}h1{font-size:36px}section p{font-size:14px}canvas{width:min(45%,calc(100% - 183px));height:47%;top:24px}.filters{justify-content:space-between;width:100%;gap:0}button{font-size:clamp(12px,3.4vw,15px);padding:8px 1.6vw}label{width:100%;order:-1}input{flex:1;font-size:16px}h2{font-size:19px}}
+</style>
+<header><nav><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#2259eb" stroke-width="3.5" stroke-linejoin="round"><path d="M2 10 17 3 32 10 17 17Z" fill="#2259eb"/><path d="M2 17 17 24 32 17M2 24 17 31 32 24"/></svg>fengxiaolong886</div><a href="https://github.com/fengxiaolong886" target="_blank" rel="noopener"><span id="gh"></span>GitHub ↗</a></nav></header>
+<main>
+<section><div><h1>我的项目集</h1><p>共 <b id="total"></b> 个公开项目，<b id="live"></b> 个支持在线体验</p></div><canvas aria-hidden="true"></canvas></section>
+<div class="row"><div class="filters"></div><label><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="搜索项目…" aria-label="搜索项目"></label></div>
+<div id="grid" aria-live="polite"></div><p hidden id="empty">没有匹配的项目。<button>重置筛选</button></p>
+</main><footer class="row"><a href="https://github.com/fengxiaolong886/fengxiaolong886.github.io">主页源码 ↗</a><a href="#">回到顶部 ↑</a></footer>
+<script src="projects.js"></script>
+<script>
+const $=q=>document.querySelector(q),cats=['全部','无线通信','人工智能','交互应用','研究与工具'],colors=['','#3273ef','#895ae9','#12a184','#d88728']
+const github='<svg width="17" height="17" style="vertical-align:middle" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-.94-2.7-.94-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.54.74.54 1.49v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0"/></svg>'
+$('#gh').innerHTML=github
+$('#total').textContent=projects.length
+$('#live').textContent=projects.filter(p=>p[4]).length
+let selected=0
+const search=$('input')
+cats.forEach((c,i)=>{let b=document.createElement('button');b.textContent=c;b.onclick=()=>{selected=i;render()};$('.filters').append(b)})
+function render(){
+ Array.from($('.filters').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===selected))
+ const matches=projects.filter(p=>(!selected||p[2]===cats[selected])&&p.slice(0,4).join(' ').toLowerCase().includes(search.value.trim().toLowerCase()))
+ $('#empty').hidden=matches.length>0
+ $('#grid').innerHTML=matches.map(([n,t,c,d,u])=>{
+ const repo='https://github.com/fengxiaolong886/'+n
+ const link=(url,label)=>'<a target="_blank" rel="noopener" href="'+url+'">'+label+'</a>'
+ return '<article>'+(u?'<img src="covers/'+n+'.webp" alt="">':'')+'<h2>'+link(u||repo,t)+'</h2><p>'+d+'</p><div class="links"><span style="--dot:'+colors[cats.indexOf(c)]+'">'+c+'</span>'+link(repo,github+' 源码')+(u?link(u,'在线体验 ↗'):'')+'</div></article>'
+ }).join('')
+}
+search.oninput=render
+$('#empty button').onclick=()=>{search.value='';selected=0;render()}
+render()
+function wave(){
+ const el=$('canvas'),w=el.width=el.clientWidth*2,h=el.height=el.clientHeight*2,g=el.getContext('2d')
+ const grad=g.createLinearGradient(0,0,w,0)
+ ;['#225aff00','#377aff66','#184cffaf','#357aff88','#417fff00'].forEach((v,i)=>grad.addColorStop(i/4,v))
+ g.strokeStyle=grad;g.lineWidth=1.6
+ for(let i=0;i<52;i++){
+  g.beginPath()
+  for(let x=0;x<=w;x+=2){
+   const a=x/w,t=i/51,s=Math.sin(Math.PI*a)
+   g.lineTo(x,h*(.52+s*(.26*Math.sin(12*a+3*t)+.13*Math.cos(20*a-2*t)+.14*(t-.5))))
+  }
+  g.stroke()
+ }
+}
+wave();addEventListener('resize',wave)
+</script>
+</html>
+
