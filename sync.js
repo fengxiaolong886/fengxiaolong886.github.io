@@ -9,13 +9,13 @@ function category(text){
 }
 function build(rows){
  const items=new Map()
- for(const {name,description,language,topics,has_pages} of rows){
+ for(const {name,description,language,topics,has_pages,stargazers_count} of rows){
   if(!/^[a-z0-9_.-]+$/i.test(name)||['.','..',owner+'.github.io'].includes(name.toLowerCase()))continue
   const old=curated.get(name)?.p
   const demo=has_pages ? old?.[4]||'https://'+owner+'.github.io/'+name+'/' : ''
   const text=[name,description,...(topics||[])].join(' ').replace(/_/g,' ')
   items.set(name,[name,old?.[1]||name,old?.[2]||category(text),
-   old?.[3]||description||[language,...(topics||[]).slice(0,3)].filter(Boolean).join(' · ')||'',demo])
+   old?.[3]||description||[language,...(topics||[]).slice(0,3)].filter(Boolean).join(' · ')||'',demo,stargazers_count??old?.[5]])
  }
  const rank=p=>curated.get(p[0])?.i??-1
  return [...items.values()].sort((a,b)=>rank(a)-rank(b))
@@ -45,8 +45,8 @@ async function sync(){
    if(!Array.isArray(batch))throw new Error()
    for(const r of batch){
     if(r.private!==false||r.visibility!=='public'||r.owner?.login!==owner)continue
-    const {name,description,language,topics,has_pages}=r
-    rows.push({name,description,language,topics,has_pages})
+    const {name,description,language,topics,has_pages,stargazers_count}=r
+    rows.push({name,description,language,topics,has_pages,stargazers_count})
    }
    if(batch.length<100)break
   }

@@ -47,6 +47,10 @@ h1{font-size:clamp(34px,4vw,52px)}
 html:is(:lang(en),:lang(ja),:lang(ko)) .filters button{grid-column:span 2;background:#eaf0fa}
 html:is(:lang(en),:lang(ja),:lang(ko)) .filters button:nth-child(n+4){grid-column:span 3}
 html:is(:lang(en),:lang(ja),:lang(ko)) .filters button[aria-pressed=true]{background:var(--blue)}}
+.links .stars{font-weight:600;font-variant-numeric:tabular-nums;gap:4px}
+.links .stars:hover{color:#935600}
+.links a{white-space:nowrap}
+@media(max-width:375px), (min-width:991px) and (max-width:1150px){.links{margin-inline:13px;gap:8px}}
 </style>
 <header><nav><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#2259eb" stroke-width="3.5" stroke-linejoin="round"><path d="M2 10 17 3 32 10 17 17Z" fill="#2259eb"/><path d="M2 17 17 24 32 17M2 24 17 31 32 24"/></svg>fengxiaolong886</div><a href="#guestbook">留言</a><a href="https://github.com/fengxiaolong886" target="_blank" rel="noopener"><span id="gh"></span>GitHub ↗</a><select id="language" aria-label="语言">
 <option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option></select></nav></header>
@@ -65,7 +69,7 @@ html:is(:lang(en),:lang(ja),:lang(ko)) .filters button[aria-pressed=true]{backgr
 </form>
 </main><footer class="row"><a href="https://github.com/fengxiaolong886/fengxiaolong886.github.io">主页源码 ↗</a><a href="#">回到顶部 ↑</a></footer>
 <script src="languages.js"></script>
-<script src="projects.js"></script>
+<script src="projects.js?v=stars"></script>
 <script>
 const $=q=>document.querySelector(q),cats=['全部','无线通信','人工智能','交互应用','研究与工具'],colors=['','#3273ef','#895ae9','#12a184','#d88728']
 const github='<svg width="17" height="17" style="vertical-align:middle" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-.94-2.7-.94-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.54.74.54 1.49v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0"/></svg>'
@@ -100,12 +104,15 @@ function render(){
  Array.from($('.filters').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===selected))
  const matches=catalog.filter(p=>(!selected||p[2]===cats[selected])&&[...p.slice(0,4),...(Object.hasOwn(translations,p[0])?translations[p[0]]:[]).flat(),catName(p[2])].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()))
  $('#empty').hidden=matches.length>0
- $('#grid').innerHTML=matches.map(([n,t,c,d,u])=>{
+ $('#grid').innerHTML=matches.map(([n,t,c,d,u,stars])=>{
  if(Object.hasOwn(translations,n))[t,d]=translations[n][idx]
  if(!d)d=tr('fallback')
+ const count=Number.isSafeInteger(stars)&&stars>=0?stars.toLocaleString(locale):'–'
+ const label=['GitHub 星标数','GitHub 星號數','GitHub stars','GitHub スター数','GitHub 스타 수'][idx]+' · '+count
+ const star='<a class="stars" target="_blank" rel="noopener" href="https://github.com/fengxiaolong886/'+n+'/stargazers" title="'+label+'" aria-label="'+label+'"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#ffcb56" stroke="#aa6800" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2 15 8.5 22 9.5 17 14.5 18.2 21.5 12 18.1 5.8 21.5 7 14.5 2 9.5 9 8.5Z"/></svg>'+count+'</a>'
  const repo='https://github.com/fengxiaolong886/'+n
  const link=(url,label)=>'<a target="_blank" rel="noopener" href="'+url+'">'+label+'</a>'
- return '<article>'+ (covers.has(n)?'<img src="covers/'+n+'.webp" alt="">':'')+'<h2>'+link(u||repo,escapeText(t))+'</h2><p>'+escapeText(d)+'</p><div class="links"><span style="--dot:'+colors[cats.indexOf(c)]+'">'+catName(c)+'</span>'+link(repo,github+' '+tr('source'))+(u?link(u,tr('demo')+' ↗'):'')+'</div></article>'
+ return '<article>'+ (covers.has(n)?'<img src="covers/'+n+'.webp" alt="">':'')+'<h2>'+link(u||repo,escapeText(t))+'</h2><p>'+escapeText(d)+'</p><div class="links"><span style="--dot:'+colors[cats.indexOf(c)]+'">'+catName(c)+'</span>'+star+link(repo,github+' '+tr('source'))+(u?link(u,tr('demo')+' ↗'):'')+'</div></article>'
  }).join('')
 }
 search.oninput=render
@@ -155,7 +162,7 @@ picker.onchange=()=>{
 }
 localize();addEventListener('resize',wave)
 </script>
-<script src="sync.js?v=5"></script>
+<script src="sync.js?v=stars"></script>
 <script src="guestbook.js?v=5"></script>
 </html>
 
