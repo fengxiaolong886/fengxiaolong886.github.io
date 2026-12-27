@@ -1,0 +1,4 @@
+const id='openfit-cn-1798359359407'
+oninstall=e=>e.waitUntil(caches.open(id).then(c=>c.addAll(["./","./index.html","./icon.svg","./manifest.webmanifest","./assets/body-geometry-B50OrPQH.js","./assets/index-BYSopZ9t.css","./assets/index-DJmCejfv.js"]).then(()=>self.skipWaiting())))
+onactivate=e=>e.waitUntil(caches.keys().then(a=>Promise.all(a.filter(k=>k.startsWith('openfit-cn-')&&k!==id).map(k=>caches.delete(k)))))
+onfetch=e=>{if(e.request.url.startsWith(registration.scope)&&!e.request.url.endsWith('.bin'))e.respondWith(caches.open(id).then(async c=>await c.match(e.request,{ignoreVary:true})||fetch(e.request)))}
